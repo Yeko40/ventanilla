@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="8.0.0" />
+    <PackageReference Include="QuestPDF" Version="2023.12.0" />
+    <PackageReference Include="ZXing.Net" Version="0.16.9" />
+    <PackageReference Include="Hangfire" Version="1.8.6" />
+    <PackageReference Include="Hangfire.SqlServer" Version="1.8.6" />
+    <!-- Serilog dependencies can be here or in Web, usually Web needs configuration, but Infrastructure might need ILogger -->
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\VentanillaUnica.Application\VentanillaUnica.Application.csproj" />
+    <ProjectReference Include="..\VentanillaUnica.Domain\VentanillaUnica.Domain.csproj" />
+  </ItemGroup>
+
+</Project>
