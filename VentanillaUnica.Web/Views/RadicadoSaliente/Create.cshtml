@@ -1,0 +1,70 @@
+@model VentanillaUnica.Application.DTOs.CrearRadicadoSalienteDto
+@{
+    ViewData["Title"] = "Nuevo Radicado Saliente";
+}
+
+<h2>Redactar Radicado Saliente</h2>
+
+<form asp-action="Create" method="post">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="mb-3">
+                <label class="form-label">Destinatario</label>
+                <select asp-for="DestinatarioId" class="form-select select2-ajax" style="width: 100%"></select>
+                <span asp-validation-for="DestinatarioId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Asunto" class="form-label"></label>
+                <input asp-for="Asunto" class="form-control" />
+                <span asp-validation-for="Asunto" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Contenido" class="form-label">Contenido (Carta)</label>
+                <textarea asp-for="Contenido" id="editor"></textarea>
+                <span asp-validation-for="Contenido" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">Acciones</div>
+                <div class="card-body">
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="fa fa-save"></i> Guardar Borrador
+                    </button>
+                    <hr />
+                    <small class="text-muted">El documento iniciará en estado <strong>Borrador</strong>.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Select2 for Search
+            $('.select2-ajax').select2({
+                ajax: {
+                    url: '/Radicacion/BuscarRemitentes', // Reuse existing endpoint
+                    dataType: 'json',
+                    delay: 250,
+                    data: function (params) { return { term: params.term }; },
+                    processResults: function (data) { return { results: data.results }; }
+                },
+                minimumInputLength: 3,
+                placeholder: 'Buscar destinatario...'
+            });
+
+            // TinyMCE
+            tinymce.init({
+                selector: '#editor',
+                height: 400,
+                plugins: 'advlist autolink lists link image charmap preview anchor searchreplace visualblocks code fullscreen insertdatetime media table help wordcount',
+                toolbar: 'undo redo | formatselect | bold italic backcolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | removeformat | help'
+            });
+        });
+    </script>
+}
