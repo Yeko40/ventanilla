@@ -1,0 +1,138 @@
+@model VentanillaUnica.Application.DTOs.CrearRadicadoEntranteDto
+
+@{
+    ViewData["Title"] = "Nuevo Radicado";
+}
+
+<h2>Nuevo Radicado Entrante</h2>
+
+<form asp-action="Create" enctype="multipart/form-data" id="formRadicacion">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label class="form-label">Remitente</label>
+                <div class="input-group">
+                    <select asp-for="RemitenteId" class="form-select select2-ajax"></select>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#modalRemitente">
+                        <i class="fa fa-plus"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="RemitenteId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Asunto" class="form-label"></label>
+                <input asp-for="Asunto" class="form-control" />
+                <span asp-validation-for="Asunto" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="MedioRecepcion" class="form-label"></label>
+                <select asp-for="MedioRecepcion" class="form-select">
+                    <option value="Fisico">Físico</option>
+                    <option value="Email">Email</option>
+                    <option value="Web">Web</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label asp-for="DependenciaAsignadaId" class="form-label">Asignar a</label>
+                <!-- Usually populated via ViewBag -->
+                <select asp-for="DependenciaAsignadaId" class="form-select">
+                    <option value="1">Secretaría General</option>
+                    <option value="2">Sistemas</option>
+                </select>
+                <span asp-validation-for="DependenciaAsignadaId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Archivo" class="form-label"></label>
+                <input asp-for="Archivo" type="file" class="form-control" accept=".pdf" />
+                <span asp-validation-for="Archivo" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Descripcion" class="form-label"></label>
+        <textarea asp-for="Descripcion" class="form-control" rows="3"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Radicar</button>
+</form>
+
+<!-- Modal Nuevo Remitente -->
+<div class="modal fade" id="modalRemitente" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Nuevo Remitente</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formRemitente">
+                    <div class="mb-3">
+                        <label>Documento</label>
+                        <input type="text" id="txtDoc" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label>Nombre</label>
+                        <input type="text" id="txtNom" class="form-control" required />
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="guardarRemitente()">Guardar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('.select2-ajax').select2({
+                ajax: {
+                    url: '@Url.Action("BuscarRemitentes")',
+                    dataType: 'json',
+                    delay: 250,
+                    data: function (params) {
+                        return { term: params.term };
+                    },
+                    processResults: function (data) {
+                        return { results: data.results };
+                    }
+                },
+                minimumInputLength: 3,
+                placeholder: 'Buscar por documento o nombre...'
+            });
+        });
+
+        function guardarRemitente() {
+            var data = {
+                NumeroDocumento: $('#txtDoc').val(),
+                Nombre: $('#txtNom').val()
+            };
+
+            $.ajax({
+                url: '@Url.Action("CrearRemitente")',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                success: function(response) {
+                    var newOption = new Option(response.text, response.id, true, true);
+                    $('.select2-ajax').append(newOption).trigger('change');
+                    $('#modalRemitente').modal('hide');
+                    Swal.fire('Éxito', 'Remitente creado', 'success');
+                },
+                error: function() {
+                    Swal.fire('Error', 'No se pudo crear', 'error');
+                }
+            });
+        }
+    </script>
+}
