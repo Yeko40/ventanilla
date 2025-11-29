@@ -1,0 +1,132 @@
+@model VentanillaUnica.Application.Interfaces.RadicadoSalienteDto
+
+@{
+    ViewData["Title"] = "Gestionar Radicado Saliente";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>@Model.Codigo</h2>
+    <span class="badge bg-primary fs-5">@Model.Estado</span>
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-3">
+            <div class="card-header">Contenido</div>
+            <div class="card-body">
+                <h5 class="card-title">@Model.Asunto</h5>
+                <h6 class="card-subtitle mb-2 text-muted">Para: @Model.NombreDestinatario</h6>
+                <hr />
+                <div class="border p-3 bg-light">
+                    @Html.Raw(Model.Contenido)
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">Flujo de Aprobación</div>
+            <div class="card-body d-grid gap-2">
+                @if (Model.Estado == "Borrador")
+                {
+                    <form asp-action="Transition" method="post" class="form-confirm" data-title="¿Enviar a Revisión?" data-text="El documento pasará a manos del Jefe de Dependencia.">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <input type="hidden" name="state" value="Revisión" />
+                        <button type="submit" class="btn btn-warning w-100">
+                            <i class="fa fa-arrow-right"></i> Enviar a Revisión
+                        </button>
+                    </form>
+                }
+
+                @if (Model.Estado == "Revisión")
+                {
+                    <form asp-action="Transition" method="post" class="form-confirm" data-title="¿Aprobar Documento?" data-text="Esta acción no se puede deshacer.">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <input type="hidden" name="state" value="Aprobado" />
+                        <button type="submit" class="btn btn-success w-100 mb-2">
+                            <i class="fa fa-check"></i> Aprobar
+                        </button>
+                    </form>
+
+                    <form asp-action="Transition" method="post" class="form-confirm" data-title="¿Rechazar Documento?" data-text="El documento volverá a estado Borrador para correcciones." data-icon="error">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <input type="hidden" name="state" value="Rechazado" />
+                        <button type="submit" class="btn btn-danger w-100">
+                            <i class="fa fa-times"></i> Rechazar
+                        </button>
+                    </form>
+                }
+
+                @if (Model.Estado == "Aprobado")
+                {
+                    <form asp-action="Transition" method="post" class="form-confirm" data-title="¿Firmar Digitalmente?" data-text="Se aplicará el certificado digital PAdES al PDF.">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <input type="hidden" name="state" value="Firmado" />
+                        <button type="submit" class="btn btn-dark w-100">
+                            <i class="fa fa-file-signature"></i> Firmar Digitalmente
+                        </button>
+                    </form>
+                }
+
+                @if (Model.Estado == "Firmado")
+                {
+                    <div class="alert alert-success">
+                        <i class="fa fa-check-circle"></i> Documento Finalizado
+                    </div>
+                }
+
+                @if (Model.Estado == "Rechazado")
+                {
+                    <form asp-action="Transition" method="post">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <input type="hidden" name="state" value="Borrador" />
+                        <button type="submit" class="btn btn-secondary w-100">
+                            <i class="fa fa-undo"></i> Devolver a Borrador
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">Metadatos</div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item">Creado: @Model.FechaCreacion</li>
+                <li class="list-group-item">ID Interno: @Model.Id</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('.form-confirm').on('submit', function(e) {
+                e.preventDefault();
+                var form = this;
+                var title = $(this).data('title') || '¿Estás seguro?';
+                var text = $(this).data('text') || '';
+                var icon = $(this).data('icon') || 'question';
+
+                Swal.fire({
+                    title: title,
+                    text: text,
+                    icon: icon,
+                    showCancelButton: true,
+                    confirmButtonText: 'Sí, continuar',
+                    cancelButtonText: 'Cancelar'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
+            });
+        });
+    </script>
+}
